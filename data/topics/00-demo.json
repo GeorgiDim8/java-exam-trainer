@@ -1,0 +1,52 @@
+{
+  "id": "00-demo",
+  "number": 0,
+  "title": "Демо тема: enum (за тестване на сайта)",
+  "description": "Тестова тема с 3 въпроса, за да се провери автоматичното запазване и оценяването. Не е генерирана от лекциите.",
+  "lecture_file": null,
+  "subtopics": [
+    {
+      "id": "enum-basics",
+      "title": "Enum: същност, инициализация, enum с поведение"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q01",
+      "subtopic": "enum-basics",
+      "type": "theory",
+      "difficulty": 1,
+      "question": "Какъв клас е `enum` в Java? Какви обекти съдържа? Може ли да бъде наследен (`extends`) и ако не — защо? Може ли enum да имплементира интерфейс?",
+      "points": 4,
+      "reference_answer": "Всеки `enum` е специален клас, който неявно наследява `java.lang.Enum<E>` и е неявно `final` (освен ако някоя константа няма тяло — тогава компилаторът генерира анонимни подкласове, но външен код пак не може да го наследи). Съдържа фиксиран, краен брой инстанции — константите му, които са `public static final` полета, създадени еднократно при инициализацията на класа. Конструкторът е неявно `private` и не може да се извика с `new`, затова не могат да се създадат други обекти. Не може да бъде наследен: (1) класът е `final`, (2) конструкторът е `private`, (3) смисълът е множеството от стойности да е затворено — подклас би добавил нови инстанции и би счупил `values()`, `switch` и гарантираната уникалност (сравнение с `==`). Също така enum не може да `extends` друг клас, защото вече наследява `Enum`. Може да имплементира произволен брой интерфейси.",
+      "grading_notes": "1 т.: неявно наследява java.lang.Enum (специален клас). 1 т.: съдържа фиксиран набор от инстанции = константите (public static final), конструкторът е private / няма new. 1.5 т.: не може да се наследи + валидна обосновка (final, private конструктор, затворено множество стойности / values() / switch / == биха се счупили). Само „не може\" без обосновка = 0 от тези 1.5 т. 0.5 т.: може да имплементира интерфейси (и не може да extends друг клас, защото вече наследява Enum). Приеми и споменаване, че константа с тяло създава анонимен подклас — това е бонус точност, не грешка. Честа грешка на C++ програмисти: смятат enum за набор от int-ове — да се отбележи като грешно.",
+      "lecture_ref": "Демо (не е от лекция)",
+      "verified": true
+    },
+    {
+      "id": "q02",
+      "subtopic": "enum-basics",
+      "type": "output",
+      "difficulty": 2,
+      "question": "Какво ще отпечата следната програма? Обяснете реда на изхода.",
+      "code": "enum Color {\n    RED, GREEN, BLUE;\n\n    Color() {\n        System.out.println(\"ctor \" + name());\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(\"start\");\n        Color c = Color.GREEN;\n        System.out.println(c.ordinal() + \" \" + (c == Color.valueOf(\"GREEN\")));\n    }\n}",
+      "points": 3,
+      "reference_answer": "start\nctor RED\nctor GREEN\nctor BLUE\n1 true\n\nКласът Color се инициализира лениво — при първото обръщение към `Color.GREEN`, т.е. след „start\". При инициализацията се създават ВСИЧКИ константи по реда на деклариране, затова конструкторът се извиква 3 пъти (RED, GREEN, BLUE), а не само за GREEN. `name()` вече работи в конструктора, защото името се подава на конструктора на `Enum`. `ordinal()` на GREEN е 1 (броене от 0), а `valueOf(\"GREEN\")` връща същата единствена инстанция, затова `==` е `true`.",
+      "grading_notes": "1 т.: точен изход в правилния ред („start\" ПРЕДИ конструкторите). 1 т.: обяснение, че при инициализацията на enum-а се създават всички константи (затова 3 реда ctor), и че инициализацията е при първа употреба. 1 т.: ordinal() е 1 (от 0) и == е true, защото константите са единствени инстанции (valueOf връща същия обект). Ако изходът е верен, но без обяснение — максимум 1 т. Честа грешка: „ctor GREEN\" само веднъж или преди „start\".",
+      "lecture_ref": "Демо (не е от лекция)",
+      "verified": true
+    },
+    {
+      "id": "q03",
+      "subtopic": "enum-basics",
+      "type": "write_code",
+      "difficulty": 2,
+      "question": "Напишете `public enum Operation` с константи `PLUS`, `MINUS` и `TIMES` (събиране, изваждане, умножение). Всяка константа има символ (`\"+\"`, `\"-\"`, `\"*\"`), достъпен чрез `public String getSymbol()`, и метод `public int apply(int x, int y)`, който извършва съответната операция. Не използвайте `switch` или `if` върху `this` — всяка константа трябва да има собствена имплементация.",
+      "points": 5,
+      "reference_answer": "```java\npublic enum Operation {\n    PLUS(\"+\") {\n        @Override\n        public int apply(int x, int y) {\n            return x + y;\n        }\n    },\n    MINUS(\"-\") {\n        @Override\n        public int apply(int x, int y) {\n            return x - y;\n        }\n    },\n    TIMES(\"*\") {\n        @Override\n        public int apply(int x, int y) {\n            return x * y;\n        }\n    };\n\n    private final String symbol;\n\n    Operation(String symbol) {\n        this.symbol = symbol;\n    }\n\n    public String getSymbol() {\n        return symbol;\n    }\n\n    public abstract int apply(int x, int y);\n}\n```\n\nАлтернатива (също приемлива): поле от тип `IntBinaryOperator`, подадено в конструктора, напр. `PLUS(\"+\", (x, y) -> x + y)`, и `apply` извиква `op.applyAsInt(x, y)`.",
+      "grading_notes": "Ако можете, компилирайте и пуснете кода (напр. с Operation.PLUS.apply(7, 3) == 10, MINUS.apply(7, 3) == 4, TIMES.apply(7, 3) == 21). 1 т.: компилира се и е public enum Operation с трите константи. 1 т.: символът се пази в private final поле, подадено чрез конструктор, и getSymbol() работи. 2 т.: apply е реализиран БЕЗ switch/if върху this — чрез constant-specific bodies с abstract метод или чрез поле с ламбда (IntBinaryOperator / BiFunction). Решение със switch, което минава тестовете: максимум 1 от тези 2 т. 1 т.: всички тестове минават. Ако не се компилира — максимум 2 т. общо, според близостта до вярно решение. Грешки за отбелязване: public конструктор на enum (грешка при компилация), липсващ ; след последната константа, когато следват членове.",
+      "lecture_ref": "Демо (не е от лекция)",
+      "verified": true
+    }
+  ]
+}

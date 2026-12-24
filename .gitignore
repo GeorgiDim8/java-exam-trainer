@@ -1,0 +1,12 @@
+# personal: progress, exports, own answers, course material, project notes
+/data/answers.json
+/data/grades.json
+/data/exports.json
+/data/seed/
+/export/
+/examples/
+/lectures/
+/CLAUDE*.md
+/.claude/
+node_modules/
+*.tmp

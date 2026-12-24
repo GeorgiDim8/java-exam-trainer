@@ -1,0 +1,14 @@
+{
+  "name": "java-exam-trainer",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Offline Java (MJT) exam trainer. Open index.html, or run `npm start` to also save progress to data/*.json",
+  "scripts": {
+    "build": "node scripts/build-topics.js",
+    "start": "node scripts/build-topics.js && node server.js",
+    "test": "node scripts/build-topics.js && node scripts/test-core.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

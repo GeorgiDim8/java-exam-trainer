@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Java изпит — тренажор</title>
+  <link rel="stylesheet" href="app/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a href="#/" class="brand">☕ Java изпит — тренажор</a>
+    <nav>
+      <a href="#/">Теми</a>
+      <a href="#/weak">Слаби места</a>
+      <a href="#/theory">Допълнителна теория</a>
+      <a href="#/backup">Резервно копие</a>
+    </nav>
+    <span id="storage-mode" class="storage-mode"></span>
+  </header>
+  <main id="app" class="container">
+    <noscript>Сайтът изисква JavaScript.</noscript>
+  </main>
+  <!-- Generated from data/topics/*.json by `npm run build`. -->
+  <script src="data/topics.js"></script>
+  <script src="app/highlight.js"></script>
+  <script src="app/core.js"></script>
+  <script src="app/app.js"></script>
+</body>
+</html>
