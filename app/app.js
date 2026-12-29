@@ -44,6 +44,7 @@ const TYPE_LABEL = {
   theory: 'Теория', true_false: 'Вярно/Грешно', compiles: 'Компилира ли се?', output: 'Какво ще отпечата?',
   find_bug: 'Намери грешката', write_code: 'Напиши код', java_vs_cpp: 'Java vs C++', why: 'Защо?', trap: 'Капан',
 };
+const LEVEL_LABEL = { intern: 'Intern', junior: 'Junior', mid: 'Mid', senior: 'Senior' };
 const KIND_LABEL = { summary: 'Обобщение', theory: 'Теория', trap: 'Капан' };
 const STATUS_LABEL = { not_started: 'Незапочната', in_progress: 'В процес', graded: 'Оценена' };
 const isCode = (q) => q.type === 'write_code' || q.answer_format === 'code';
@@ -506,6 +507,7 @@ function questionHtml(it, i, g) {
         <span class="qnum">${i + 1}.</span>
         <span class="tag">${esc(TYPE_LABEL[q.type] || q.type)}</span>
         ${q.difficulty ? `<span class="tag" title="трудност">${'★'.repeat(Number(q.difficulty) || 1)}</span>` : ''}
+        ${LEVEL_LABEL[q.level] ? `<span class="tag level" title="ниво на въпроса">${LEVEL_LABEL[q.level]}</span>` : ''}
         <span class="tag">${esc(q.points)} т.</span>
         ${q.verified === false ? '<span class="tag" title="Кодът не е проверен с JDK">непроверен код</span>' : ''}
         <span class="spacer"></span>

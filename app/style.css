@@ -88,6 +88,7 @@ a.card:hover { text-decoration: none; border-color: var(--accent); }
 .qnum { font-weight: 700; }
 .qtext { margin: 6px 0 10px; white-space: pre-wrap; }
 .tag { font-size: 12px; color: var(--muted); border: 1px solid var(--border); border-radius: 4px; padding: 0 6px; }
+.tag.level { color: var(--accent); border-color: var(--accent); }
 
 textarea { width: 100%; min-height: 110px; resize: vertical; padding: 10px 12px; font: inherit; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 8px; }
 textarea:focus { outline: 2px solid var(--accent-weak); border-color: var(--accent); }
