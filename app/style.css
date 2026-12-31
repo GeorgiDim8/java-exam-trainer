@@ -44,6 +44,18 @@ pre code { background: none; padding: 0; }
 .storage-mode { margin-left: auto; font-size: 13px; color: var(--muted); }
 .storage-mode .warn { color: var(--red); }
 
+.mc-toggle { display: inline-flex; padding: 3px 5px; background: none; border-color: transparent; }
+.mc-toggle:hover { border-color: var(--border); }
+.mc-toggle[aria-pressed="true"] { background: var(--accent-weak); border-color: var(--accent); }
+
+/* Minecraft background: a fixed layer behind the page (background-attachment: fixed fails on iOS) */
+.mc body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--mc-picture) center / cover no-repeat; }
+.mc-1 { --mc-picture: url("img/minecraft-1.webp"); }
+.mc-2 { --mc-picture: url("img/minecraft-2.webp"); }
+.mc-3 { --mc-picture: url("img/minecraft-3.webp"); }
+/* keeps headings readable; no backdrop-filter here, it would break the fixed .qnav inside */
+.mc .container { background: color-mix(in srgb, var(--bg) 84%, transparent); border-radius: 0 0 12px 12px; }
+
 .container { max-width: 980px; margin: 0 auto; padding: 24px; }
 .muted { color: var(--muted); }
 .small { font-size: 13px; }
@@ -181,6 +193,8 @@ pre.java .tk-type { color: #000000; }
   .topbar nav { display: flex; flex-wrap: wrap; gap: 4px 14px; }
   .topbar nav a { margin-right: 0; padding: 6px 0; }
   .storage-mode { margin-left: 0; }
+  .topbar { position: relative; }
+  .mc-toggle { position: absolute; top: 5px; right: 8px; }
   .container { padding: 14px 10px; }
   .container:has(.qnav) { padding-right: 48px; }
   .question { scroll-margin-top: 8px; }

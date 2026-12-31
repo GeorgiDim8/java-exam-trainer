@@ -22,7 +22,7 @@ const EMPTY = { answers: {}, grades: [], exports: {} };
 
 // Only these are served; everything else (CLAUDE.md, data/*.json progress files, ...) is not.
 const STATIC = { '/': 'index.html', '/index.html': 'index.html', '/data/topics.js': 'data/topics.js' };
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp' };
 
 fs.mkdirSync(DATA, { recursive: true });
 
@@ -99,7 +99,7 @@ const server = http.createServer((req, res) => {
       return;
     }
     let rel = STATIC[url.pathname];
-    if (!rel && /^\/app\/[\w.-]+\.(js|css|svg)$/.test(url.pathname)) rel = url.pathname.slice(1);
+    if (!rel && /^\/app\/(img\/)?[\w.-]+\.(js|css|svg|png|webp)$/.test(url.pathname)) rel = url.pathname.slice(1);
     if (!rel || req.method !== 'GET') return send(res, 404, { error: 'Not found' });
     fs.readFile(path.join(ROOT, rel), (err, buf) => (err ? send(res, 404, { error: 'Not found' }) : send(res, 200, buf, MIME[path.extname(rel)])));
   } catch (e) {

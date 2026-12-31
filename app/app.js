@@ -759,6 +759,42 @@ function notFound() {
 }
 
 // ============================================================================
+// Minecraft background: the logo button turns it on/off; every "on" shows the next picture.
+// A display preference only, so it is stored apart from the progress and is not in backups.
+// ============================================================================
+
+const MC_KEY = 'java-exam-trainer-minecraft';
+const MC_PICTURES = 3; // app/img/minecraft-1..3.webp, classes mc-1..3 in style.css
+
+function initMinecraft() {
+  const btn = document.getElementById('mc-toggle');
+  let mc = { on: false, picture: 0 };
+  try {
+    const saved = JSON.parse(localStorage.getItem(MC_KEY));
+    if (saved) mc = { on: saved.on === true, picture: Number(saved.picture) || 0 };
+  } catch {
+    /* unreadable or blocked: start with the background off */
+  }
+  const apply = () => {
+    const root = document.documentElement;
+    root.classList.toggle('mc', mc.on);
+    for (let i = 1; i <= MC_PICTURES; i++) root.classList.toggle(`mc-${i}`, mc.on && i === mc.picture);
+    btn.setAttribute('aria-pressed', String(mc.on));
+  };
+  btn.addEventListener('click', () => {
+    mc = mc.on ? { ...mc, on: false } : { on: true, picture: (mc.picture % MC_PICTURES) + 1 };
+    apply();
+    try {
+      localStorage.setItem(MC_KEY, JSON.stringify(mc));
+    } catch {
+      /* not remembered, still works for this visit */
+    }
+  });
+  apply();
+}
+initMinecraft();
+
+// ============================================================================
 // Router
 // ============================================================================
 
