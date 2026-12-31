@@ -215,11 +215,11 @@ test('theoryNotes: newest first, the same note imported twice is listed once, me
 });
 
 console.log('\nDisplay rules');
-test('color bands: 0-29 red, 30-59 orange, 60-84 yellow, 85-100 green, with labels', () => {
+test('color bands: 0-19 red, 20-44 orange, 45-74 yellow, 75-100 green, with labels', () => {
   const c = (s) => Core.band(s).cls;
-  assert.deepStrictEqual([0, 29, 30, 59, 60, 84, 85, 100].map(c), ['red', 'red', 'orange', 'orange', 'yellow', 'yellow', 'green', 'green']);
+  assert.deepStrictEqual([0, 19, 20, 44, 45, 74, 75, 100].map(c), ['red', 'red', 'orange', 'orange', 'yellow', 'yellow', 'green', 'green']);
   assert.strictEqual(Core.band(null).cls, 'none');
-  for (const s of [0, 30, 60, 85]) assert.ok(Core.band(s).label);
+  for (const s of [0, 20, 45, 75]) assert.ok(Core.band(s).label);
 });
 test('grade becomes "outdated" when the answer changes after export', () => {
   const { state, exportId, ctx } = setup();

@@ -463,6 +463,7 @@ function renderSubtopic(topicId, subId, focusQid, flash) {
       ${nNotes ? `<div class="small" style="margin-top:8px"><a href="#/theory/${enc(t.id)}/${enc(s.id)}">Допълнителна теория (${nNotes})</a></div>` : ''}
     </div>
     <div id="flash">${flash ? `<div class="msg ok">${esc(flash)}</div>` : ''}</div>
+    ${navHtml(items, latest)}
     ${items.map((it, i) => questionHtml(it, i, latest[it.key])).join('')}
     <h2>Оценяване на подтемата</h2>
     ${exportBoxHtml('export-box')}
@@ -471,9 +472,18 @@ function renderSubtopic(topicId, subId, focusQid, flash) {
   for (const ta of $app.querySelectorAll('textarea[data-key]')) {
     const key = ta.dataset.key;
     const stateEl = $app.querySelector(`[data-state="${CSS.escape(key)}"]`);
-    ta.addEventListener('input', () => scheduleSave(key, ta.value, stateEl));
+    ta.addEventListener('input', () => {
+      scheduleSave(key, ta.value, stateEl);
+      refreshNavButton(key, ta.value, latest[key]);
+    });
     ta.addEventListener('blur', () => flushSave(key));
     if (ta.classList.contains('code')) ta.addEventListener('keydown', codeKeydown);
+  }
+  for (const btn of $app.querySelectorAll('.qnav button')) {
+    btn.addEventListener('click', () => {
+      const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      document.getElementById(btn.dataset.target).scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
+    });
   }
   for (const btn of $app.querySelectorAll('[data-act="retest"]')) {
     btn.addEventListener('click', () => testAgain(btn.dataset.key));
@@ -492,6 +502,32 @@ function renderSubtopic(topicId, subId, focusQid, flash) {
   } else if (flash) {
     document.getElementById('flash').scrollIntoView({ block: 'center' });
   }
+}
+
+// Side buttons, one per question: gray = empty, pale yellow = something written, score color = graded.
+function navState(q, text, g) {
+  if (g) {
+    const outdated = Core.hashText(text) !== g.answer_hash;
+    return { cls: `${Core.band(g.score).cls}${outdated ? ' outdated' : ''}`, label: `${g.score}/100 · ${Core.band(g.score).label}${outdated ? ', отговорът е променен' : ''}` };
+  }
+  const written = text.trim() && text.trim() !== (q.starter_code || '').trim(); // untouched starter code is not an answer
+  return written ? { cls: 'written', label: 'има отговор' } : { cls: '', label: 'без отговор' };
+}
+
+function navHtml(items, latest) {
+  return `<nav class="qnav" aria-label="Въпроси">${items.map((it, i) => {
+    const s = navState(it.q, state.answers[it.key]?.text ?? '', latest[it.key]);
+    const label = `Въпрос ${i + 1}: ${s.label}`;
+    return `<button type="button" class="${s.cls}" data-nav="${esc(it.key)}" data-target="q-${esc(it.q.id)}" title="${esc(label)}" aria-label="${esc(label)}">${i + 1}</button>`;
+  }).join('')}</nav>`;
+}
+
+function refreshNavButton(key, text, g) {
+  const btn = $app.querySelector(`[data-nav="${CSS.escape(key)}"]`);
+  const s = navState(BY_KEY.get(key).q, text, g);
+  btn.className = s.cls;
+  btn.title = `Въпрос ${btn.textContent}: ${s.label}`;
+  btn.setAttribute('aria-label', btn.title);
 }
 
 function questionHtml(it, i, g) {

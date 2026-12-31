@@ -34,9 +34,9 @@ comments, and keep each note to questions of one subtopic. Use "theory": [] if t
   // ---------- scores ----------
 
   const BANDS = [
-    { min: 85, cls: 'green', label: 'Отлично' },
-    { min: 60, cls: 'yellow', label: 'Добре' },
-    { min: 30, cls: 'orange', label: 'Слабо' },
+    { min: 75, cls: 'green', label: 'Отлично' },
+    { min: 45, cls: 'yellow', label: 'Добре' },
+    { min: 20, cls: 'orange', label: 'Слабо' },
     { min: 0, cls: 'red', label: 'Много слабо' },
   ];
   function band(score) {
