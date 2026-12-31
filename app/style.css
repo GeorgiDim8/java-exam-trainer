@@ -81,8 +81,8 @@ a.card:hover { text-decoration: none; border-color: var(--accent); }
 
 /* side buttons that jump to a question */
 .question { scroll-margin-top: 64px; }
-.container:has(.qnav) { padding-right: 58px; }
-.qnav { position: fixed; z-index: 5; top: 50%; transform: translateY(-50%); right: max(8px, calc(50% - 540px)); display: flex; flex-direction: column; gap: 5px; max-height: calc(100vh - 130px); overflow-y: auto; padding: 2px; }
+@media (max-width: 1080px) { .container:has(.qnav) { padding-right: 54px; } }
+.qnav { position: fixed; z-index: 5; top: 50%; transform: translateY(-50%); right: 4px; display: flex; flex-direction: column; gap: 5px; max-height: calc(100vh - 130px); overflow-y: auto; padding: 2px; }
 .qnav button { flex: none; width: 36px; height: 32px; padding: 0; font-size: 13px; background: var(--none-bar); border-color: transparent; }
 .qnav button:hover { border-color: var(--accent); }
 .qnav button.written { background: var(--written-bg); border-color: var(--yellow-bar); }
@@ -93,6 +93,7 @@ a.card:hover { text-decoration: none; border-color: var(--accent); }
 .qnav button.outdated { border: 2px dashed var(--text); }
 
 .distbar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--none-bar); min-width: 160px; flex: 1; max-width: 360px; }
+.grid .distbar { flex: none; margin-top: auto; } /* column layout: flex would stretch or squash the height */
 .distbar span { display: block; height: 100%; }
 .distbar .red { background: var(--red); }
 .distbar .orange { background: var(--orange); }
@@ -183,7 +184,6 @@ pre.java .tk-type { color: #000000; }
   .container { padding: 14px 10px; }
   .container:has(.qnav) { padding-right: 48px; }
   .question { scroll-margin-top: 8px; }
-  .qnav { right: 4px; }
   .card { padding: 12px; }
   h1 { font-size: 22px; }
   .qtext, .ref, .comment, .note, table.weak td { overflow-wrap: anywhere; }
