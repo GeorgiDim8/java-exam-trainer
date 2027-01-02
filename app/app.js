@@ -458,6 +458,8 @@ function renderSubtopic(topicId, subId, focusQid, flash) {
       <div class="row">
         <b>Среден резултат:</b> ${scoreChip(st.avg)}
         <span class="muted small">оценени ${st.graded}/${st.total}${st.outdated ? ` · <span class="badge outdated">${st.outdated} остарели</span>` : ''}</span>
+        <span class="spacer"></span>
+        <span class="timer" role="timer" title="Време от отварянето на страницата">⏱ <span data-role="timer">${timerText()}</span></span>
       </div>
       <div class="row" style="margin-top:8px">${distBar(st)} ${legend(st)}</div>
       ${nNotes ? `<div class="small" style="margin-top:8px"><a href="#/theory/${enc(t.id)}/${enc(s.id)}">Допълнителна теория (${nNotes})</a></div>` : ''}
@@ -503,6 +505,26 @@ function renderSubtopic(topicId, subId, focusQid, flash) {
     document.getElementById('flash').scrollIntoView({ block: 'center' });
   }
 }
+
+// Time since the subtopic page was opened. Never stored: a refresh or reopening the page starts from 0,
+// redrawing the same page (e.g. after an import) does not.
+let pageTimer = { page: null, start: Date.now() };
+
+function startPageTimer(page) {
+  if (page !== pageTimer.page) pageTimer = { page, start: Date.now() };
+}
+
+function timerText() {
+  const s = Math.max(0, Math.floor((Date.now() - pageTimer.start) / 1000));
+  const two = (n) => String(n).padStart(2, '0');
+  const h = Math.floor(s / 3600);
+  return `${h ? `${h}:` : ''}${two(Math.floor(s / 60) % 60)}:${two(s % 60)}`;
+}
+
+setInterval(() => {
+  const el = $app.querySelector('[data-role="timer"]');
+  if (el) el.textContent = timerText();
+}, 1000);
 
 // Side buttons, one per question: gray = empty, pale yellow = something written, score color = graded.
 function navState(q, text, g) {
@@ -627,6 +649,91 @@ function renderWeak(flash) {
     wireExport(document.getElementById('export-box'), scope);
     wireImport(document.getElementById('import-box'), scope, (m) => renderWeak(m));
   }
+}
+
+// ---------- search: word + type + level ----------
+
+const searchFilter = { word: '', type: '', level: '' }; // kept while the site is open, so "back" returns to the same results
+
+const plainText = (s) => String(s ?? '').replace(/```\w*|`/g, '').replace(/\s+/g, ' ').trim();
+
+// All words must appear in the question, its code or its topic/subtopic title. The reference answer is
+// left out on purpose: a match there would give the answer away.
+function searchQuestions({ word, type, level }) {
+  const words = word.toLowerCase().split(/\s+/).filter(Boolean);
+  const items = [...BY_KEY.values()].filter((it) => {
+    const q = it.q;
+    if (type && q.type !== type) return false;
+    if (level && (level === 'none' ? LEVEL_LABEL[q.level] : q.level !== level)) return false;
+    const text = [plainText(q.question), plainText(q.code), it.topic.title, it.subtopic?.title || ''].join('\n').toLowerCase();
+    return words.every((w) => text.includes(w));
+  });
+  return { items, words };
+}
+
+function markWords(text, words) {
+  if (!words.length) return esc(text);
+  const re = new RegExp(`(${words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi');
+  return text.split(re).map((p, i) => (i % 2 ? `<mark>${esc(p)}</mark>` : esc(p))).join('');
+}
+
+// At most 180 characters, moved so that the first found word is visible.
+function excerpt(text, words) {
+  const found = words.map((w) => text.toLowerCase().indexOf(w)).filter((i) => i >= 0);
+  const from = found.length && Math.min(...found) > 130 ? Math.min(...found) - 60 : 0;
+  return `${from ? '…' : ''}${markWords(text.slice(from, from + 180), words)}${text.length > from + 180 ? '…' : ''}`;
+}
+
+function searchResultHtml(it, words, latest) {
+  const q = it.q;
+  const question = plainText(q.question);
+  const code = plainText(q.code);
+  const inCode = words.some((w) => !question.toLowerCase().includes(w) && code.toLowerCase().includes(w));
+  const no = itemsFor(it.topic, q.subtopic).indexOf(it) + 1;
+  const g = latest[it.key];
+  return `
+    <div class="card result">
+      <div class="qhead">
+        <span class="tag">${esc(TYPE_LABEL[q.type] || q.type)}</span>
+        ${LEVEL_LABEL[q.level] ? `<span class="tag level">${LEVEL_LABEL[q.level]}</span>` : ''}
+        <span class="spacer"></span>
+        ${g ? scoreChip(g.score) : state.answers[it.key]?.text?.trim() ? '<span class="badge in_progress">има отговор</span>' : ''}
+      </div>
+      <a href="#/topic/${enc(it.topic.id)}/${enc(q.subtopic)}/${enc(q.id)}">${excerpt(question, words)}</a>
+      ${inCode ? `<div class="small" style="margin-top:4px"><code>${excerpt(code, words)}</code></div>` : ''}
+      <div class="small muted" style="margin-top:4px">${it.topic.number != null ? `${esc(it.topic.number)}. ` : ''}${esc(it.topic.title)} › ${esc(it.subtopic?.title || '')} · въпрос ${no}</div>
+    </div>`;
+}
+
+function renderSearch() {
+  const options = (labels, selected) => Object.entries(labels).map(([v, l]) => `<option value="${v}" ${v === selected ? 'selected' : ''}>${esc(l)}</option>`).join('');
+  $app.innerHTML = `
+    <h1>Търсене</h1>
+    <form class="card filters" role="search">
+      <label class="word">Дума във въпроса или кода
+        <input type="search" name="word" value="${esc(searchFilter.word)}" placeholder="напр. enum, hashCode, изключение" autocomplete="off" spellcheck="false"></label>
+      <label>Тип<select name="type"><option value="">Всички типове</option>${options(TYPE_LABEL, searchFilter.type)}</select></label>
+      <label>Ниво<select name="level"><option value="">Всички нива</option>${options({ ...LEVEL_LABEL, none: 'Без ниво (теми 0–3)' }, searchFilter.level)}</select></label>
+      <button type="button" data-act="clear-filters">Изчисти</button>
+    </form>
+    <p class="muted" data-role="count" role="status"></p>
+    <div data-role="results"></div>`;
+  const form = $app.querySelector('form');
+  const show = () => {
+    for (const name of Object.keys(searchFilter)) searchFilter[name] = form.elements[name].value;
+    const { items, words } = searchQuestions(searchFilter);
+    const latest = Core.latestGrades(state);
+    $app.querySelector('[data-role="count"]').textContent = items.length ? `Намерени: ${plural(items.length, 'въпрос', 'въпроса')} от ${BY_KEY.size}` : 'Няма въпроси с тези филтри. Опитайте с по-кратка дума или махнете някой филтър.';
+    $app.querySelector('[data-role="results"]').innerHTML = items.map((it) => searchResultHtml(it, words, latest)).join('');
+  };
+  form.addEventListener('input', show);
+  form.addEventListener('submit', (e) => e.preventDefault());
+  $app.querySelector('[data-act="clear-filters"]').addEventListener('click', () => {
+    for (const name of Object.keys(searchFilter)) form.elements[name].value = '';
+    show();
+    form.elements.word.focus();
+  });
+  show();
 }
 
 // ---------- extra theory: topics -> subtopics -> notes ----------
@@ -801,8 +908,10 @@ initMinecraft();
 function route() {
   flushAll();
   const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
+  startPageTimer(parts.slice(0, 3).join('/'));
   if (parts[0] === 'topic' && parts[2]) renderSubtopic(parts[1], parts[2], parts[3]);
   else if (parts[0] === 'topic' && parts[1]) renderTopic(parts[1]);
+  else if (parts[0] === 'search') renderSearch();
   else if (parts[0] === 'weak') renderWeak();
   else if (parts[0] === 'theory') renderTheory(parts[1], parts[2]);
   else if (parts[0] === 'backup') renderBackup();
